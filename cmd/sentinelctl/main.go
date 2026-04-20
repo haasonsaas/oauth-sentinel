@@ -402,6 +402,5 @@ Commands:
                         list stored grants
   get <grant_id>        show one grant in detail
   revoke <grant_id> --confirm <first8>
-                        revoke a grant via its connector
-`)
+                        revoke a grant via its connector`)
 }

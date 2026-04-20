@@ -7,6 +7,25 @@ import "oauthsentinel/v1/grant.proto";
 
 option go_package = "github.com/haasonsaas/oauth-sentinel/gen/oauthsentinel/v1;oauthsentinelv1";
 
+// IndicatorType is what a given IOC entry's `native_id` field should be
+// matched against on a Grant. A single incident typically produces several
+// IOCs of different types (a client_id, a display name, a publisher domain)
+// and each gets its own IOCEntry so that matching and auditability stay
+// simple.
+enum IndicatorType {
+  INDICATOR_TYPE_UNSPECIFIED = 0;
+  // The OAuth client_id / app slug. This is the historic default and is
+  // assumed when indicator_type is unspecified, for backward compatibility.
+  INDICATOR_TYPE_CLIENT_ID = 1;
+  // Case-insensitive exact match against App.display_name.
+  INDICATOR_TYPE_DISPLAY_NAME = 2;
+  // Domain-suffix match against App.publisher. "context.inc" matches
+  // "context.inc" and "app.context.inc" but not "contextinc.com".
+  INDICATOR_TYPE_PUBLISHER_DOMAIN = 3;
+  // Domain-suffix match against the host parsed from App.homepage_url.
+  INDICATOR_TYPE_HOMEPAGE_DOMAIN = 4;
+}
+
 // IOCEntry is one known-bad indicator. Matching is provider-scoped:
 // a Google client_id only matches Google grants, never GitHub apps.
 message IOCEntry {
@@ -19,6 +38,7 @@ message IOCEntry {
   google.protobuf.Timestamp added_at = 7;
   string severity = 8;            // free-form for now: "critical", "high", "info"
   repeated string tags = 9;
+  IndicatorType indicator_type = 10;
 }
 
 // IOCFeed is the wire shape served by feed URLs and embedded files.

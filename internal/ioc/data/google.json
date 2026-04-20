@@ -1,16 +1,50 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "source": "vendored",
   "entries": [
     {
-      "id": "vercel-2026-04-oauth-app",
+      "id": "vercel-2026-04-client-id",
       "provider": "PROVIDER_GOOGLE_WORKSPACE",
+      "indicator_type": "INDICATOR_TYPE_CLIENT_ID",
       "native_id": "110671459871-30f1spbu0hptbs60cb4vsmv79i7bbvqj.apps.googleusercontent.com",
-      "description": "OAuth app used in the April 2026 Vercel security incident. Same client ID has been observed compromising other Google Workspace tenants.",
+      "description": "OAuth client_id used in the April 2026 Vercel security incident; the compromise originated in a third-party AI tool (Context) whose credentials were stolen.",
       "reference_url": "https://vercel.com/kb/bulletin/vercel-april-2026-security-incident",
       "severity": "critical",
-      "tags": ["vercel-incident", "supply-chain"],
+      "tags": ["vercel-incident", "supply-chain", "context-app"],
       "first_seen": "2026-04-15T00:00:00Z"
+    },
+    {
+      "id": "vercel-2026-04-context-display-name",
+      "provider": "PROVIDER_GOOGLE_WORKSPACE",
+      "indicator_type": "INDICATOR_TYPE_DISPLAY_NAME",
+      "native_id": "Context",
+      "description": "Display name of the compromised third-party AI tool whose OAuth credentials were the entry point for the April 2026 Vercel incident. Match triggers regardless of client_id in case the vendor rotates credentials.",
+      "reference_url": "https://vercel.com/kb/bulletin/vercel-april-2026-security-incident",
+      "severity": "critical",
+      "tags": ["vercel-incident", "supply-chain", "context-app"],
+      "first_seen": "2026-04-19T00:00:00Z"
+    },
+    {
+      "id": "vercel-2026-04-context-publisher-domain",
+      "provider": "PROVIDER_GOOGLE_WORKSPACE",
+      "indicator_type": "INDICATOR_TYPE_PUBLISHER_DOMAIN",
+      "native_id": "context.inc",
+      "description": "Publisher/root domain of the compromised Context OAuth app. Suffix match so it catches sub-domains like app.context.inc.",
+      "reference_url": "https://vercel.com/kb/bulletin/vercel-april-2026-security-incident",
+      "severity": "critical",
+      "tags": ["vercel-incident", "supply-chain", "context-app"],
+      "first_seen": "2026-04-19T00:00:00Z"
+    },
+    {
+      "id": "vercel-2026-04-context-homepage-domain",
+      "provider": "PROVIDER_GOOGLE_WORKSPACE",
+      "indicator_type": "INDICATOR_TYPE_HOMEPAGE_DOMAIN",
+      "native_id": "context.inc",
+      "description": "Homepage domain of the compromised Context OAuth app. Suffix match against App.homepage_url host; catches both context.inc and app.context.inc.",
+      "reference_url": "https://vercel.com/kb/bulletin/vercel-april-2026-security-incident",
+      "severity": "critical",
+      "tags": ["vercel-incident", "supply-chain", "context-app"],
+      "first_seen": "2026-04-19T00:00:00Z"
     }
   ]
 }
