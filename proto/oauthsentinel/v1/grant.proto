@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package oauthsentinel.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/haasonsaas/oauth-sentinel/gen/oauthsentinel/v1;oauthsentinelv1";
+
+// Provider identifies which SaaS the grant lives in.
+enum Provider {
+  PROVIDER_UNSPECIFIED = 0;
+  PROVIDER_GOOGLE_WORKSPACE = 1;
+  PROVIDER_GITHUB = 2;
+  PROVIDER_SLACK = 3;
+  PROVIDER_MICROSOFT_365 = 4;
+  PROVIDER_ATLASSIAN = 5;
+}
+
+// RiskLevel is a coarse bucket for filtering and alerting.
+enum RiskLevel {
+  RISK_LEVEL_UNSPECIFIED = 0;
+  RISK_LEVEL_INFO = 1;
+  RISK_LEVEL_LOW = 2;
+  RISK_LEVEL_MEDIUM = 3;
+  RISK_LEVEL_HIGH = 4;
+  RISK_LEVEL_CRITICAL = 5;
+}
+
+// Scope is a single permission requested by an OAuth app.
+// Weight is connector-defined and feeds the RiskScore on Grant.
+message Scope {
+  string name = 1;        // e.g. "https://www.googleapis.com/auth/gmail.send"
+  string display = 2;     // human label when the connector knows one
+  int32 weight = 3;       // 0 = read-only metadata, 100 = full admin
+}
+
+// App is the OAuth client itself, identified by provider + native_id.
+// We deliberately do not collapse apps across providers — the same name
+// can mean different things on different platforms.
+message App {
+  Provider provider = 1;
+  string native_id = 2;             // e.g. Google client_id, GitHub app slug
+  string display_name = 3;
+  string publisher = 4;             // domain or org name when known
+  bool publisher_verified = 5;
+  string homepage_url = 6;
+}
+
+// Grant is one (user, app) authorization. The unit of detection.
+message Grant {
+  string id = 1;                                     // synthetic: provider:user:native_id
+  Provider provider = 2;
+  App app = 3;
+  string user_email = 4;
+  string user_id = 5;                                // provider-native user id
+  repeated Scope scopes = 6;
+  google.protobuf.Timestamp granted_at = 7;
+  google.protobuf.Timestamp last_used_at = 8;
+  RiskScore risk = 9;
+  repeated IOCMatch ioc_matches = 10;                // populated when scoring sees a known-bad
+}
+
+// RiskScore is the computed view, separate from raw scope weights so the
+// scoring engine can evolve without changing the grant schema.
+message RiskScore {
+  int32 score = 1;          // 0–100
+  RiskLevel level = 2;
+  repeated string reasons = 3;
+}
+
+// IOCMatch is set on a Grant when the IOC engine flagged it.
+message IOCMatch {
+  string ioc_id = 1;        // ID from the feed entry
+  string source = 2;        // "vendored" or feed URL
+  string description = 3;
+  google.protobuf.Timestamp matched_at = 4;
+}

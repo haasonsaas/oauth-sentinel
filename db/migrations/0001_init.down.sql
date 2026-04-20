@@ -1,0 +1,4 @@
+DROP TABLE IF EXISTS audit_events;
+DROP TABLE IF EXISTS ioc_entries;
+DROP TABLE IF EXISTS grants;
+DROP TABLE IF EXISTS apps;

@@ -1,0 +1,37 @@
+{
+  "grants": [
+    {
+      "user_email": "alice@haas.holdings",
+      "user_id": "U01ALICE",
+      "client_id": "A0EVILSLACK",
+      "display_name": "Evil Slack App (matches vendored IOC)",
+      "publisher": "unknown",
+      "publisher_verified": false,
+      "scopes": ["admin.apps:write", "users:read", "files:read"],
+      "granted_at": "2026-04-10T12:00:00Z",
+      "last_used_at": "2026-04-19T10:00:00Z"
+    },
+    {
+      "user_email": "carol@haas.holdings",
+      "user_id": "U01CAROL",
+      "client_id": "A0OVERSCOPED",
+      "display_name": "Mass Channel Bot (broad scopes, no verification)",
+      "publisher": "unknown",
+      "publisher_verified": false,
+      "scopes": ["channels:history", "groups:history", "files:read", "users:read"],
+      "granted_at": "2026-03-01T00:00:00Z",
+      "last_used_at": "2026-04-15T00:00:00Z"
+    },
+    {
+      "user_email": "dave@haas.holdings",
+      "user_id": "U01DAVE",
+      "client_id": "A0GOOGLECAL",
+      "display_name": "Google Calendar (well-known)",
+      "publisher": "google.com",
+      "publisher_verified": true,
+      "scopes": ["calendar:read"],
+      "granted_at": "2025-09-01T00:00:00Z",
+      "last_used_at": "2026-04-19T12:00:00Z"
+    }
+  ]
+}

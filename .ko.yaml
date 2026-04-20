@@ -1,0 +1,24 @@
+defaultBaseImage: cgr.dev/chainguard/static:latest
+# Default to native arch for `--local` builds; CI overrides this with
+# `--platform=linux/amd64,linux/arm64` when pushing to a real registry.
+defaultPlatforms:
+  - all
+builds:
+  - id: sentineld
+    dir: .
+    main: ./cmd/sentineld
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+  - id: sentinelctl
+    dir: .
+    main: ./cmd/sentinelctl
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w

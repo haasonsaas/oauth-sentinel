@@ -1,0 +1,48 @@
+{
+  "grants": [
+    {
+      "user_email": "alice@example.com",
+      "user_id": "100000000000000000001",
+      "client_id": "110671459871-30f1spbu0hptbs60cb4vsmv79i7bbvqj.apps.googleusercontent.com",
+      "display_name": "Suspicious App (Vercel-incident IOC)",
+      "publisher": "unknown",
+      "publisher_verified": false,
+      "homepage_url": "",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "granted_at": "2026-04-10T12:00:00Z",
+      "last_used_at": "2026-04-18T09:30:00Z"
+    },
+    {
+      "user_email": "bob@example.com",
+      "user_id": "100000000000000000002",
+      "client_id": "999999999999-benignclientid.apps.googleusercontent.com",
+      "display_name": "Calendly",
+      "publisher": "calendly.com",
+      "publisher_verified": true,
+      "homepage_url": "https://calendly.com",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar.readonly"
+      ],
+      "granted_at": "2025-09-01T08:00:00Z",
+      "last_used_at": "2026-04-19T12:00:00Z"
+    },
+    {
+      "user_email": "carol@example.com",
+      "user_id": "100000000000000000003",
+      "client_id": "777777777777-mailsendapp.apps.googleusercontent.com",
+      "display_name": "Mass Mailer (broad scopes, no verification)",
+      "publisher": "unknown",
+      "publisher_verified": false,
+      "homepage_url": "",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.send",
+        "https://www.googleapis.com/auth/admin.directory.user.readonly"
+      ],
+      "granted_at": "2026-03-15T15:00:00Z",
+      "last_used_at": "2026-04-15T10:00:00Z"
+    }
+  ]
+}

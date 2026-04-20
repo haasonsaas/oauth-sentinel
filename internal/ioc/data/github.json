@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "source": "vendored",
+  "entries": [
+    {
+      "id": "demo-malicious-gh-app-2026-04",
+      "provider": "PROVIDER_GITHUB",
+      "native_id": "evil-token-stealer",
+      "description": "DEMO IOC entry: pretend GitHub App slug used to demonstrate matching in the smoke test. Replace with real indicators as they emerge.",
+      "reference_url": "https://github.com/haasonsaas/oauth-sentinel#contributing-iocs",
+      "severity": "high",
+      "tags": ["demo", "github"],
+      "first_seen": "2026-04-15T00:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package oauthsentinel.v1;
+
+import "google/protobuf/timestamp.proto";
+import "oauthsentinel/v1/grant.proto";
+import "oauthsentinel/v1/ioc.proto";
+import "oauthsentinel/v1/audit.proto";
+
+option go_package = "github.com/haasonsaas/oauth-sentinel/gen/oauthsentinel/v1;oauthsentinelv1";
+
+// ScannerService is the full RPC surface.
+//
+// Streaming RPCs (Scan, WatchAudit) are server-streaming — the client
+// kicks them off and consumes events until the server closes the stream.
+// ConnectRPC handles HTTP/1.1, HTTP/2, and gRPC clients with a single handler.
+service ScannerService {
+  // Scan triggers a snapshot scan across selected connectors.
+  // Emits a Grant per discovery; closes when all connectors finish.
+  rpc Scan(ScanRequest) returns (stream ScanEvent);
+
+  rpc ListGrants(ListGrantsRequest) returns (ListGrantsResponse);
+  rpc GetGrant(GetGrantRequest) returns (GetGrantResponse);
+
+  rpc ListConnectors(ListConnectorsRequest) returns (ListConnectorsResponse);
+  rpc ListIOCs(ListIOCsRequest) returns (ListIOCsResponse);
+  rpc RefreshIOCs(RefreshIOCsRequest) returns (RefreshIOCsResponse);
+
+  // Revoke yanks a single grant. Confirm token forces two-step intent.
+  rpc Revoke(RevokeRequest) returns (RevokeResponse);
+
+  // WatchAudit streams real-time OAuth events from connectors that support it.
+  rpc WatchAudit(WatchAuditRequest) returns (stream AuditEvent);
+}
+
+message ScanRequest {
+  repeated Provider providers = 1;   // empty = all configured connectors
+  bool include_low_risk = 2;         // default false: only emit medium+
+}
+
+// ScanEvent is the discriminated union streamed during a scan.
+// We use oneof so the client can render progress and grants separately.
+message ScanEvent {
+  oneof event {
+    ScanProgress progress = 1;
+    Grant grant = 2;
+    ScanError error = 3;
+  }
+}
+
+message ScanProgress {
+  Provider provider = 1;
+  string stage = 2;                  // "listing_users", "scanning", "done"
+  int64 users_total = 3;
+  int64 users_done = 4;
+  int64 grants_seen = 5;
+}
+
+message ScanError {
+  Provider provider = 1;
+  string message = 2;
+}
+
+message ListGrantsRequest {
+  repeated Provider providers = 1;
+  RiskLevel min_risk = 2;
+  bool only_with_iocs = 3;
+  int32 page_size = 4;
+  string page_token = 5;
+}
+
+message ListGrantsResponse {
+  repeated Grant grants = 1;
+  string next_page_token = 2;
+}
+
+message GetGrantRequest {
+  string id = 1;
+}
+
+message GetGrantResponse {
+  Grant grant = 1;
+}
+
+message ConnectorStatus {
+  Provider provider = 1;
+  string mode = 2;                   // "real" or "fixture"
+  bool ready = 3;
+  string detail = 4;                 // why not ready, or version info
+}
+
+message ListConnectorsRequest {}
+
+message ListConnectorsResponse {
+  repeated ConnectorStatus connectors = 1;
+}
+
+message ListIOCsRequest {
+  Provider provider = 1;             // 0 = all
+}
+
+message ListIOCsResponse {
+  repeated IOCEntry entries = 1;
+  google.protobuf.Timestamp loaded_at = 2;
+}
+
+message RefreshIOCsRequest {
+  string feed_url = 1;               // optional override
+}
+
+message RefreshIOCsResponse {
+  int32 added = 1;
+  int32 updated = 2;
+  int32 total = 3;
+}
+
+message RevokeRequest {
+  string grant_id = 1;
+  string confirm_token = 2;          // must equal first 8 chars of grant_id
+}
+
+message RevokeResponse {
+  bool revoked = 1;
+  string detail = 2;
+}
+
+message WatchAuditRequest {
+  repeated Provider providers = 1;
+}

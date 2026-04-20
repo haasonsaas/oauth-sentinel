@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "source": "vendored",
+  "entries": [
+    {
+      "id": "demo-malicious-slack-app-2026-04",
+      "provider": "PROVIDER_SLACK",
+      "native_id": "A0EVILSLACK",
+      "description": "DEMO IOC entry: pretend Slack app id used to demonstrate matching in the smoke test. Replace with real indicators as they emerge.",
+      "reference_url": "https://github.com/haasonsaas/oauth-sentinel#contributing-iocs",
+      "severity": "high",
+      "tags": ["demo", "slack"],
+      "first_seen": "2026-04-15T00:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package oauthsentinel.v1;
+
+import "google/protobuf/timestamp.proto";
+import "oauthsentinel/v1/grant.proto";
+
+option go_package = "github.com/haasonsaas/oauth-sentinel/gen/oauthsentinel/v1;oauthsentinelv1";
+
+// IOCEntry is one known-bad indicator. Matching is provider-scoped:
+// a Google client_id only matches Google grants, never GitHub apps.
+message IOCEntry {
+  string id = 1;                  // stable id, e.g. "vercel-2026-04-oauth"
+  Provider provider = 2;
+  string native_id = 3;           // the indicator value (client_id, app slug, etc.)
+  string description = 4;
+  string reference_url = 5;       // bulletin or write-up
+  google.protobuf.Timestamp first_seen = 6;
+  google.protobuf.Timestamp added_at = 7;
+  string severity = 8;            // free-form for now: "critical", "high", "info"
+  repeated string tags = 9;
+}
+
+// IOCFeed is the wire shape served by feed URLs and embedded files.
+message IOCFeed {
+  string version = 1;             // semver of the feed schema
+  google.protobuf.Timestamp generated_at = 2;
+  string source = 3;              // "vendored" or feed URL
+  repeated IOCEntry entries = 4;
+}

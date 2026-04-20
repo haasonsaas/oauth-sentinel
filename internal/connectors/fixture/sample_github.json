@@ -1,0 +1,26 @@
+{
+  "grants": [
+    {
+      "user_email": "alice@haas.holdings",
+      "user_id": "alice",
+      "client_id": "evil-token-stealer",
+      "display_name": "Evil Token Stealer (matches vendored IOC)",
+      "publisher": "unknown",
+      "publisher_verified": false,
+      "scopes": ["repo", "admin:org", "delete_repo"],
+      "granted_at": "2026-04-12T10:00:00Z",
+      "last_used_at": "2026-04-18T20:00:00Z"
+    },
+    {
+      "user_email": "bob@haas.holdings",
+      "user_id": "bob",
+      "client_id": "dependabot",
+      "display_name": "Dependabot",
+      "publisher": "github.com",
+      "publisher_verified": true,
+      "scopes": ["read:user", "repo"],
+      "granted_at": "2025-08-01T00:00:00Z",
+      "last_used_at": "2026-04-19T08:00:00Z"
+    }
+  ]
+}

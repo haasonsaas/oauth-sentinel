@@ -1,0 +1,13 @@
+bin/
+dist/
+*.test
+*.out
+.env
+.env.local
+.DS_Store
+
+# Generated code is committed (small, reproducible) but tooling caches are not.
+.buf-cache/
+
+# Local fixture overrides
+internal/connectors/fixture/local_*.json

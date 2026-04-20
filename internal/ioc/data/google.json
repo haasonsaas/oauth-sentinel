@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "source": "vendored",
+  "entries": [
+    {
+      "id": "vercel-2026-04-oauth-app",
+      "provider": "PROVIDER_GOOGLE_WORKSPACE",
+      "native_id": "110671459871-30f1spbu0hptbs60cb4vsmv79i7bbvqj.apps.googleusercontent.com",
+      "description": "OAuth app used in the April 2026 Vercel security incident. Same client ID has been observed compromising other Google Workspace tenants.",
+      "reference_url": "https://vercel.com/kb/bulletin/vercel-april-2026-security-incident",
+      "severity": "critical",
+      "tags": ["vercel-incident", "supply-chain"],
+      "first_seen": "2026-04-15T00:00:00Z"
+    }
+  ]
+}

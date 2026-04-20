@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package oauthsentinel.v1;
+
+import "google/protobuf/timestamp.proto";
+import "oauthsentinel/v1/grant.proto";
+
+option go_package = "github.com/haasonsaas/oauth-sentinel/gen/oauthsentinel/v1;oauthsentinelv1";
+
+// AuditEventKind covers the OAuth lifecycle events we care about.
+// We deliberately keep this small — provider-specific event names are
+// normalized into these by the connector.
+enum AuditEventKind {
+  AUDIT_EVENT_KIND_UNSPECIFIED = 0;
+  AUDIT_EVENT_KIND_GRANT_CREATED = 1;
+  AUDIT_EVENT_KIND_GRANT_REVOKED = 2;
+  AUDIT_EVENT_KIND_SCOPE_EXPANDED = 3;
+  AUDIT_EVENT_KIND_TOKEN_USED = 4;
+}
+
+// AuditEvent is the streaming unit emitted by Watch RPCs.
+message AuditEvent {
+  string id = 1;                                 // provider event id
+  Provider provider = 2;
+  AuditEventKind kind = 3;
+  google.protobuf.Timestamp occurred_at = 4;
+  string user_email = 5;
+  App app = 6;
+  repeated Scope scopes = 7;
+  string raw_json = 8;                           // original event for forensics
+}
