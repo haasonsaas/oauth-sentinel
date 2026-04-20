@@ -5,7 +5,7 @@
 // from a shell, docker compose, and Kubernetes without conditionals:
 //
 //   DATABASE_URL                  postgres://user:pass@host:port/db?sslmode=...
-//   LISTEN_ADDR                   default :8080
+//   LISTEN_ADDR                   default :8088
 //
 //   GOOGLE_ADMIN_EMAIL            super-admin to impersonate (required for real mode)
 //   GOOGLE_CREDENTIALS_PATH       path to service-account JSON key
