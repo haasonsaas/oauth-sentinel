@@ -39,22 +39,28 @@ func New(iocs *ioc.Set) *Engine { return &Engine{iocs: iocs} }
 
 // Score mutates g.Risk and g.IocMatches in place.
 func (e *Engine) Score(g *pb.Grant) {
-	// 1. IOC match dominates. Don't average it with anything.
-	if g.App != nil {
-		if entry, ok := e.iocs.Match(g.Provider, g.App.NativeId); ok {
+	// 1. IOC match dominates. Don't average it with anything. MatchGrant
+	// walks every indicator type (client_id, display_name, publisher
+	// domain, homepage domain) so vendor credential rotation doesn't
+	// silently drop detections.
+	if hits := e.iocs.MatchGrant(g); len(hits) > 0 {
+		now := timestamppb.Now()
+		reasons := make([]string, 0, len(hits))
+		for _, entry := range hits {
 			g.IocMatches = append(g.IocMatches, &pb.IOCMatch{
 				IocId:       entry.Id,
 				Source:      "vendored",
 				Description: entry.Description,
-				MatchedAt:   timestamppb.Now(),
+				MatchedAt:   now,
 			})
-			g.Risk = &pb.RiskScore{
-				Score:   100,
-				Level:   pb.RiskLevel_RISK_LEVEL_CRITICAL,
-				Reasons: []string{"matches known-bad IOC: " + entry.Id},
-			}
-			return
+			reasons = append(reasons, "matches known-bad IOC: "+entry.Id)
 		}
+		g.Risk = &pb.RiskScore{
+			Score:   100,
+			Level:   pb.RiskLevel_RISK_LEVEL_CRITICAL,
+			Reasons: reasons,
+		}
+		return
 	}
 
 	reasons := []string{}

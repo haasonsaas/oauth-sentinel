@@ -22,6 +22,72 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// IndicatorType is what a given IOC entry's `native_id` field should be
+// matched against on a Grant. A single incident typically produces several
+// IOCs of different types (a client_id, a display name, a publisher domain)
+// and each gets its own IOCEntry so that matching and auditability stay
+// simple.
+type IndicatorType int32
+
+const (
+	IndicatorType_INDICATOR_TYPE_UNSPECIFIED IndicatorType = 0
+	// The OAuth client_id / app slug. This is the historic default and is
+	// assumed when indicator_type is unspecified, for backward compatibility.
+	IndicatorType_INDICATOR_TYPE_CLIENT_ID IndicatorType = 1
+	// Case-insensitive exact match against App.display_name.
+	IndicatorType_INDICATOR_TYPE_DISPLAY_NAME IndicatorType = 2
+	// Domain-suffix match against App.publisher. "context.inc" matches
+	// "context.inc" and "app.context.inc" but not "contextinc.com".
+	IndicatorType_INDICATOR_TYPE_PUBLISHER_DOMAIN IndicatorType = 3
+	// Domain-suffix match against the host parsed from App.homepage_url.
+	IndicatorType_INDICATOR_TYPE_HOMEPAGE_DOMAIN IndicatorType = 4
+)
+
+// Enum value maps for IndicatorType.
+var (
+	IndicatorType_name = map[int32]string{
+		0: "INDICATOR_TYPE_UNSPECIFIED",
+		1: "INDICATOR_TYPE_CLIENT_ID",
+		2: "INDICATOR_TYPE_DISPLAY_NAME",
+		3: "INDICATOR_TYPE_PUBLISHER_DOMAIN",
+		4: "INDICATOR_TYPE_HOMEPAGE_DOMAIN",
+	}
+	IndicatorType_value = map[string]int32{
+		"INDICATOR_TYPE_UNSPECIFIED":      0,
+		"INDICATOR_TYPE_CLIENT_ID":        1,
+		"INDICATOR_TYPE_DISPLAY_NAME":     2,
+		"INDICATOR_TYPE_PUBLISHER_DOMAIN": 3,
+		"INDICATOR_TYPE_HOMEPAGE_DOMAIN":  4,
+	}
+)
+
+func (x IndicatorType) Enum() *IndicatorType {
+	p := new(IndicatorType)
+	*p = x
+	return p
+}
+
+func (x IndicatorType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (IndicatorType) Descriptor() protoreflect.EnumDescriptor {
+	return file_oauthsentinel_v1_ioc_proto_enumTypes[0].Descriptor()
+}
+
+func (IndicatorType) Type() protoreflect.EnumType {
+	return &file_oauthsentinel_v1_ioc_proto_enumTypes[0]
+}
+
+func (x IndicatorType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use IndicatorType.Descriptor instead.
+func (IndicatorType) EnumDescriptor() ([]byte, []int) {
+	return file_oauthsentinel_v1_ioc_proto_rawDescGZIP(), []int{0}
+}
+
 // IOCEntry is one known-bad indicator. Matching is provider-scoped:
 // a Google client_id only matches Google grants, never GitHub apps.
 type IOCEntry struct {
@@ -35,6 +101,7 @@ type IOCEntry struct {
 	AddedAt       *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=added_at,json=addedAt,proto3" json:"added_at,omitempty"`
 	Severity      string                 `protobuf:"bytes,8,opt,name=severity,proto3" json:"severity,omitempty"` // free-form for now: "critical", "high", "info"
 	Tags          []string               `protobuf:"bytes,9,rep,name=tags,proto3" json:"tags,omitempty"`
+	IndicatorType IndicatorType          `protobuf:"varint,10,opt,name=indicator_type,json=indicatorType,proto3,enum=oauthsentinel.v1.IndicatorType" json:"indicator_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -132,6 +199,13 @@ func (x *IOCEntry) GetTags() []string {
 	return nil
 }
 
+func (x *IOCEntry) GetIndicatorType() IndicatorType {
+	if x != nil {
+		return x.IndicatorType
+	}
+	return IndicatorType_INDICATOR_TYPE_UNSPECIFIED
+}
+
 // IOCFeed is the wire shape served by feed URLs and embedded files.
 type IOCFeed struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -205,7 +279,7 @@ var File_oauthsentinel_v1_ioc_proto protoreflect.FileDescriptor
 
 const file_oauthsentinel_v1_ioc_proto_rawDesc = "" +
 	"\n" +
-	"\x1aoauthsentinel/v1/ioc.proto\x12\x10oauthsentinel.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1coauthsentinel/v1/grant.proto\"\xd8\x02\n" +
+	"\x1aoauthsentinel/v1/ioc.proto\x12\x10oauthsentinel.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1coauthsentinel/v1/grant.proto\"\xa0\x03\n" +
 	"\bIOCEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x126\n" +
 	"\bprovider\x18\x02 \x01(\x0e2\x1a.oauthsentinel.v1.ProviderR\bprovider\x12\x1b\n" +
@@ -216,12 +290,20 @@ const file_oauthsentinel_v1_ioc_proto_rawDesc = "" +
 	"first_seen\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tfirstSeen\x125\n" +
 	"\badded_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\aaddedAt\x12\x1a\n" +
 	"\bseverity\x18\b \x01(\tR\bseverity\x12\x12\n" +
-	"\x04tags\x18\t \x03(\tR\x04tags\"\xb0\x01\n" +
+	"\x04tags\x18\t \x03(\tR\x04tags\x12F\n" +
+	"\x0eindicator_type\x18\n" +
+	" \x01(\x0e2\x1f.oauthsentinel.v1.IndicatorTypeR\rindicatorType\"\xb0\x01\n" +
 	"\aIOCFeed\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12=\n" +
 	"\fgenerated_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vgeneratedAt\x12\x16\n" +
 	"\x06source\x18\x03 \x01(\tR\x06source\x124\n" +
-	"\aentries\x18\x04 \x03(\v2\x1a.oauthsentinel.v1.IOCEntryR\aentriesB\xcc\x01\n" +
+	"\aentries\x18\x04 \x03(\v2\x1a.oauthsentinel.v1.IOCEntryR\aentries*\xb7\x01\n" +
+	"\rIndicatorType\x12\x1e\n" +
+	"\x1aINDICATOR_TYPE_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18INDICATOR_TYPE_CLIENT_ID\x10\x01\x12\x1f\n" +
+	"\x1bINDICATOR_TYPE_DISPLAY_NAME\x10\x02\x12#\n" +
+	"\x1fINDICATOR_TYPE_PUBLISHER_DOMAIN\x10\x03\x12\"\n" +
+	"\x1eINDICATOR_TYPE_HOMEPAGE_DOMAIN\x10\x04B\xcc\x01\n" +
 	"\x14com.oauthsentinel.v1B\bIocProtoP\x01ZIgithub.com/haasonsaas/oauth-sentinel/gen/oauthsentinel/v1;oauthsentinelv1\xa2\x02\x03OXX\xaa\x02\x10Oauthsentinel.V1\xca\x02\x10Oauthsentinel\\V1\xe2\x02\x1cOauthsentinel\\V1\\GPBMetadata\xea\x02\x11Oauthsentinel::V1b\x06proto3"
 
 var (
@@ -236,24 +318,27 @@ func file_oauthsentinel_v1_ioc_proto_rawDescGZIP() []byte {
 	return file_oauthsentinel_v1_ioc_proto_rawDescData
 }
 
+var file_oauthsentinel_v1_ioc_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_oauthsentinel_v1_ioc_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_oauthsentinel_v1_ioc_proto_goTypes = []any{
-	(*IOCEntry)(nil),              // 0: oauthsentinel.v1.IOCEntry
-	(*IOCFeed)(nil),               // 1: oauthsentinel.v1.IOCFeed
-	(Provider)(0),                 // 2: oauthsentinel.v1.Provider
-	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
+	(IndicatorType)(0),            // 0: oauthsentinel.v1.IndicatorType
+	(*IOCEntry)(nil),              // 1: oauthsentinel.v1.IOCEntry
+	(*IOCFeed)(nil),               // 2: oauthsentinel.v1.IOCFeed
+	(Provider)(0),                 // 3: oauthsentinel.v1.Provider
+	(*timestamppb.Timestamp)(nil), // 4: google.protobuf.Timestamp
 }
 var file_oauthsentinel_v1_ioc_proto_depIdxs = []int32{
-	2, // 0: oauthsentinel.v1.IOCEntry.provider:type_name -> oauthsentinel.v1.Provider
-	3, // 1: oauthsentinel.v1.IOCEntry.first_seen:type_name -> google.protobuf.Timestamp
-	3, // 2: oauthsentinel.v1.IOCEntry.added_at:type_name -> google.protobuf.Timestamp
-	3, // 3: oauthsentinel.v1.IOCFeed.generated_at:type_name -> google.protobuf.Timestamp
-	0, // 4: oauthsentinel.v1.IOCFeed.entries:type_name -> oauthsentinel.v1.IOCEntry
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	3, // 0: oauthsentinel.v1.IOCEntry.provider:type_name -> oauthsentinel.v1.Provider
+	4, // 1: oauthsentinel.v1.IOCEntry.first_seen:type_name -> google.protobuf.Timestamp
+	4, // 2: oauthsentinel.v1.IOCEntry.added_at:type_name -> google.protobuf.Timestamp
+	0, // 3: oauthsentinel.v1.IOCEntry.indicator_type:type_name -> oauthsentinel.v1.IndicatorType
+	4, // 4: oauthsentinel.v1.IOCFeed.generated_at:type_name -> google.protobuf.Timestamp
+	1, // 5: oauthsentinel.v1.IOCFeed.entries:type_name -> oauthsentinel.v1.IOCEntry
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_oauthsentinel_v1_ioc_proto_init() }
@@ -267,13 +352,14 @@ func file_oauthsentinel_v1_ioc_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_oauthsentinel_v1_ioc_proto_rawDesc), len(file_oauthsentinel_v1_ioc_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_oauthsentinel_v1_ioc_proto_goTypes,
 		DependencyIndexes: file_oauthsentinel_v1_ioc_proto_depIdxs,
+		EnumInfos:         file_oauthsentinel_v1_ioc_proto_enumTypes,
 		MessageInfos:      file_oauthsentinel_v1_ioc_proto_msgTypes,
 	}.Build()
 	File_oauthsentinel_v1_ioc_proto = out.File
