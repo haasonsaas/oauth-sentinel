@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # Opt into Node.js 24 for JavaScript actions now; runners will make this
+  # the default on 2026-06-02 and remove Node 20 on 2026-09-16.
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
 jobs:
   go:
     runs-on: ubuntu-latest
