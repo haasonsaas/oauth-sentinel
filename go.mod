@@ -3,7 +3,7 @@ module github.com/haasonsaas/oauth-sentinel
 go 1.25.0
 
 require (
-	connectrpc.com/connect v1.19.1
+	connectrpc.com/connect v1.19.2
 	github.com/google/go-github/v66 v66.0.0
 	github.com/jackc/pgx/v5 v5.9.2
 	golang.org/x/net v0.53.0
